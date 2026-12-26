@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mapify — Real-Time High-Detail GPS Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#fc4c02" />
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=25" />
+</head>
+<body>
+  <!-- Startup Splash Screen -->
+  <div id="splashScreen" class="splash-screen">
+    <div class="splash-content">
+      <div class="arrow-3d-stage">
+        <div class="arrow-3d-model">
+          <svg class="arrow-layer l-front" viewBox="0 0 40 40" width="76" height="76" fill="none"><path d="M20 4C21.1 4 22.1 4.6 22.6 5.6L33.2 28.4C34.1 30.3 32.3 32.3 30.3 31.5L20 27.2L9.7 31.5C7.7 32.3 5.9 30.3 6.8 28.4L17.4 5.6C17.9 4.6 18.9 4 20 4Z" fill="#ff5500" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/></svg>
+          <svg class="arrow-layer l-mid1" viewBox="0 0 40 40" width="76" height="76" fill="none"><path d="M20 4C21.1 4 22.1 4.6 22.6 5.6L33.2 28.4C34.1 30.3 32.3 32.3 30.3 31.5L20 27.2L9.7 31.5C7.7 32.3 5.9 30.3 6.8 28.4L17.4 5.6C17.9 4.6 18.9 4 20 4Z" fill="#d94400" stroke="#e2e8f0" stroke-width="2.6" stroke-linejoin="round"/></svg>
+          <svg class="arrow-layer l-mid2" viewBox="0 0 40 40" width="76" height="76" fill="none"><path d="M20 4C21.1 4 22.1 4.6 22.6 5.6L33.2 28.4C34.1 30.3 32.3 32.3 30.3 31.5L20 27.2L9.7 31.5C7.7 32.3 5.9 30.3 6.8 28.4L17.4 5.6C17.9 4.6 18.9 4 20 4Z" fill="#b83800" stroke="#cbd5e1" stroke-width="2.6" stroke-linejoin="round"/></svg>
+          <svg class="arrow-layer l-mid3" viewBox="0 0 40 40" width="76" height="76" fill="none"><path d="M20 4C21.1 4 22.1 4.6 22.6 5.6L33.2 28.4C34.1 30.3 32.3 32.3 30.3 31.5L20 27.2L9.7 31.5C7.7 32.3 5.9 30.3 6.8 28.4L17.4 5.6C17.9 4.6 18.9 4 20 4Z" fill="#992e00" stroke="#94a3b8" stroke-width="2.6" stroke-linejoin="round"/></svg>
+          <svg class="arrow-layer l-back" viewBox="0 0 40 40" width="76" height="76" fill="none"><path d="M20 4C21.1 4 22.1 4.6 22.6 5.6L33.2 28.4C34.1 30.3 32.3 32.3 30.3 31.5L20 27.2L9.7 31.5C7.7 32.3 5.9 30.3 6.8 28.4L17.4 5.6C17.9 4.6 18.9 4 20 4Z" fill="#ff5500" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="arrow-3d-shadow"></div>
+      </div>
+      <h1 class="splash-title" style="display:inline-flex;align-items:center;gap:1px;">M<svg viewBox="0 0 40 40" width="26" height="26" fill="none" style="margin:0 -2px 2px -4px;"><path d="M20 4C21.1 4 22.1 4.6 22.6 5.6L33.2 28.4C34.1 30.3 32.3 32.3 30.3 31.5L20 27.2L9.7 31.5C7.7 32.3 5.9 30.3 6.8 28.4L17.4 5.6C17.9 4.6 18.9 4 20 4Z" fill="#ff5500" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="round"/></svg>PIFY</h1>
+      <p class="splash-subtitle">Smart Daily Commute &amp; Live GPS</p>
+    </div>
+  </div>
+  <!-- Fullscreen Map -->
+  <div id="map"></div>
+
+  <!-- Top Status Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-dot" id="gpsStatusDot"></span>
+      <span class="brand-name" style="display:inline-flex;align-items:center;">M<svg viewBox="0 0 40 40" width="15" height="15" fill="none" style="margin:0 0 1px -1px;"><path d="M20 4C21.1 4 22.1 4.6 22.6 5.6L33.2 28.4C34.1 30.3 32.3 32.3 30.3 31.5L20 27.2L9.7 31.5C7.7 32.3 5.9 30.3 6.8 28.4L17.4 5.6C17.9 4.6 18.9 4 20 4Z" fill="#ff5500" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/></svg>PIFY</span>
+      <span class="gps-badge" id="gpsStatusText">Waiting for GPS...</span>
+    </div>
+    <div class="top-actions">
+      <button id="btnTour" class="icon-btn" title="How to Use (Walkthrough)">
+        ?
+      </button>
+      <button id="btnFollow" class="icon-btn active" title="Center on me">
+        Center
+      </button>
+      <button id="btnLayers" class="icon-btn" title="Map Style">
+        Map
+      </button>
+      <button id="btnShare" class="icon-btn sos-btn" title="Share Live Location">
+        SOS
+      </button>
+    </div>
+  </header>
+
+  <!-- Always-Visible Simple "Where to?" Search Bar -->
+  <div id="targetPanel" class="target-panel">
+    <div class="target-search-row">
+      <input
+        type="text"
+        id="targetInput"
+        class="target-input"
+        placeholder="Where are you going?"
+        autocomplete="off"
+      />
+      <button id="btnSearchTarget" class="btn-primary-sm">Go</button>
+      <button id="btnPickOnMap" class="btn-secondary-sm" title="Tap map to set target">Pin</button>
+    </div>
+    <div class="saved-places-row">
+      <button class="place-pill" data-place="home">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+      </button>
+      <button class="place-pill" data-place="work">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Work
+      </button>
+      <button class="place-pill" data-place="school">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>School
+      </button>
+    </div>
+    <div id="searchResults" class="search-results hidden"></div>
+    <div id="commuteCard" class="commute-card hidden">
+      <div class="commute-header">
+        <span class="commute-badge" id="commuteModeBadge">SUGGESTION</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btnToggleCommute" class="close-btn" title="Show/Hide Steps">+</button>
+          <button id="btnClearTarget" class="close-btn" title="Clear Target">&times;</button>
+        </div>
+      </div>
+      <div class="commute-title" id="commuteTitle">Calculating route...</div>
+      <div class="commute-meta" id="commuteMeta"></div>
+      <div class="commute-advice hidden" id="commuteAdvice"></div>
+    </div>
+  </div>
+
+  <!-- Layer Switcher Popover -->
+  <div id="layerMenu" class="layer-menu hidden">
+    <button class="layer-option active" data-layer="dark">Dark (Strava Style)</button>
+    <button class="layer-option" data-layer="street">Detailed Street (OSM)</button>
+    <button class="layer-option" data-layer="topo">Topographic (Trails)</button>
+    <button class="layer-option" data-layer="satellite">Satellite Imagery</button>
+  </div>
+
+  <!-- Bottom Telemetry & Controls HUD -->
+  <section class="hud-panel">
+    <!-- Hidden coords strip kept for JS compatibility -->
+    <div class="coords-strip" style="display:none">
+      <span id="coordsText" class="mono">Lat: --.------, Lng: --.------</span>
+      <span id="accuracyText" class="accuracy-pill">± -- m</span>
+    </div>
+
+    <!-- Clean 3-Stat Commute Strip -->
+    <div class="telemetry-grid">
+      <div class="stat-card">
+        <span class="stat-label">DISTANCE</span>
+        <span class="stat-value" id="statDistance">0.00 <small>km</small></span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">TIME</span>
+        <span class="stat-value mono" id="statDuration">00:00:00</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">SPEED</span>
+        <span class="stat-value" id="statSpeed">0.0 <small>km/h</small></span>
+      </div>
+    </div>
+    <!-- Hidden elements kept for JS compatibility -->
+    <span id="statAltitude" style="display:none"></span>
+    <span id="statPace" style="display:none"></span>
+    <span id="statPoints" style="display:none"></span>
+
+    <!-- Big, Easy-to-Tap Controls -->
+    <div class="controls-row">
+      <button id="btnStartPause" class="btn-primary">
+        <span id="btnStartPauseText">START TRIP</span>
+      </button>
+      <button id="btnDropPin" class="btn-secondary" title="Drop Waypoint Pin">
+        Pin
+      </button>
+      <button id="btnExport" class="btn-secondary" title="Save GPX">
+        Save
+      </button>
+      <button id="btnClear" class="btn-danger" title="Reset Trip">
+        Reset
+      </button>
+    </div>
+  </section>
+
+  <!-- Share / SOS Modal -->
+  <div id="shareModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Live Location &amp; Safety</h3>
+        <button id="btnCloseModal" class="close-btn">&times;</button>
+      </div>
+      <p class="modal-desc">Share your exact GPS coordinates so others can find you immediately:</p>
+      <div class="share-box">
+        <code id="shareCoords" class="mono">Waiting for GPS fix...</code>
+      </div>
+      <div class="modal-actions">
+        <button id="btnCopyCoords" class="btn-primary">Copy Google Maps Link</button>
+        <button id="btnExportGeoJSON" class="btn-secondary">Download GeoJSON</button>
+      </div>
+      <p id="copyFeedback" class="copy-feedback"></p>
+    </div>
+  </div>
+
+  <!-- Interactive Walkthrough Modal -->
+  <div id="tourModal" class="modal hidden">
+    <div class="modal-card tour-card">
+      <div class="tour-top">
+        <span class="commute-badge" id="tourStepBadge">STEP 1 OF 4</span>
+        <button id="btnSkipTour" class="tour-skip">Skip</button>
+      </div>
+      <div id="tourMascotMount" class="mascot-stage phase-idle" style="width:76px;height:76px;margin:4px auto 10px;"></div>
+      <h3 id="tourTitle" class="tour-title">Welcome to MAPIFY</h3>
+      <p id="tourDesc" class="tour-desc"></p>
+      <div class="tour-dots" id="tourDots">
+        <span class="tour-dot active"></span>
+        <span class="tour-dot"></span>
+        <span class="tour-dot"></span>
+        <span class="tour-dot"></span>
+      </div>
+      <div class="tour-actions">
+        <button id="btnTourPrev" class="btn-secondary hidden">Back</button>
+        <button id="btnTourNext" class="btn-primary">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="mascot.js?v=25"></script>
+  <script src="app.js?v=25"></script>
+</body>
+</html>
