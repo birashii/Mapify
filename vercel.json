@@ -1,6 +1,7 @@
 {
   "cleanUrls": true,
   "rewrites": [
+    { "source": "/", "destination": "/docs.html" },
     { "source": "/docs", "destination": "/docs.html" }
   ],
   "headers": [
