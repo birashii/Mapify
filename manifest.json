@@ -1,0 +1,9 @@
+{
+  "name": "Mapify — Daily Commute & GPS",
+  "short_name": "Mapify",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#fc4c02",
+  "description": "Lightweight, low-data real-time GPS & commute guide."
+}

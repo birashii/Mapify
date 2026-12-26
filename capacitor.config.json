@@ -1,0 +1,8 @@
+{
+  "appId": "com.mapify.app",
+  "appName": "Mapify",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
